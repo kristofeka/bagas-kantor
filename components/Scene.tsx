@@ -20,6 +20,9 @@ const INK = "#2B1A12";
 const EYE_Y = 1.45;
 const DESK_Y = 0.62;
 const WALL_Z = -1.6;
+const DESK_FRONT_Z = 0.785;
+// Sama dengan --wood di globals.css: muka meja menyambung ke area tombol di bawah kanvas.
+const DESK_FRONT = "#4A2D1D";
 
 type PickHandler = (id: PropId) => void;
 
@@ -215,6 +218,24 @@ const STARS: [number, number][] = [
   [0.2, -0.3],
 ];
 
+// Dinding papan kayu kantor Bagas.
+const makePlankTexture = () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 4;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#96643F";
+  ctx.fillRect(0, 0, 128, 4);
+  ctx.fillStyle = "#85552F";
+  ctx.fillRect(0, 0, 4, 4);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.repeat.set(60, 1);
+  texture.anisotropy = 8;
+  return texture;
+};
+
 const makeGlowTexture = () => {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 128;
@@ -232,10 +253,12 @@ const makeGlowTexture = () => {
 const Room = ({ look, latar }: { look: SuasanaLook; latar: LatarId | null }) => {
   const floorMat = useRef<THREE.MeshBasicMaterial>(null);
   const floorTarget = useMemo(
-    () => tinted(latar ? LATAR[latar].floor : "#D8BC95", look.tint),
+    () => tinted(latar ? LATAR[latar].floor : "#6B4630", look.tint),
     [latar, look.tint],
   );
-  const wall = useMemo(() => tinted("#F1DDBA", look.tint), [look.tint]);
+  const wall = useMemo(() => new THREE.Color(look.tint), [look.tint]);
+  const planks = useMemo(() => makePlankTexture(), []);
+  useEffect(() => () => planks.dispose(), [planks]);
   const glow = useMemo(() => makeGlowTexture(), []);
   useEffect(() => () => glow.dispose(), [glow]);
 
@@ -252,18 +275,18 @@ const Room = ({ look, latar }: { look: SuasanaLook; latar: LatarId | null }) => 
       </mesh>
       <mesh position={[0, 6, WALL_Z]}>
         <planeGeometry args={[40, 12]} />
-        <meshBasicMaterial color={wall} />
+        <meshBasicMaterial map={planks} color={wall} toneMapped={false} />
       </mesh>
       <mesh position={[0, 0.09, WALL_Z + 0.02]}>
         <boxGeometry args={[40, 0.18, 0.04]} />
-        <Flat color="#B9946B" />
+        <Flat color="#5A3723" />
       </mesh>
 
       {/* Jendela */}
       <group position={[2.15, 2.0, WALL_Z + 0.03]}>
         <mesh>
           <boxGeometry args={[1.5, 1.1, 0.06]} />
-          <Flat color="#8A5E3C" />
+          <Flat color="#5A3723" />
           <Ink />
         </mesh>
         <mesh position={[0, 0, 0.035]}>
@@ -283,11 +306,11 @@ const Room = ({ look, latar }: { look: SuasanaLook; latar: LatarId | null }) => 
         </mesh>
         <mesh position={[0, 0, 0.05]}>
           <boxGeometry args={[0.05, 0.94, 0.02]} />
-          <Flat color="#8A5E3C" />
+          <Flat color="#5A3723" />
         </mesh>
         <mesh position={[0, 0, 0.05]}>
           <boxGeometry args={[1.34, 0.05, 0.02]} />
-          <Flat color="#8A5E3C" />
+          <Flat color="#5A3723" />
         </mesh>
       </group>
 
@@ -410,25 +433,18 @@ const LatarWall = ({ latar, tint }: { latar: LatarId | null; tint: string }) => 
   );
 };
 
+// Meja selebar layar. Muka depannya berwarna rata supaya menyatu dengan area tombol.
 const Desk = () => (
   <group>
     <mesh position={[0, DESK_Y - 0.04, 0.42]}>
-      <boxGeometry args={[3.9, 0.08, 0.78]} />
-      <Flat color="#E3C596" />
+      <boxGeometry args={[40, 0.08, 0.78]} />
+      <Flat color="#B98252" />
       <Ink />
     </mesh>
-    <mesh position={[0, (DESK_Y - 0.08) / 2, 0.76]}>
-      <boxGeometry args={[3.7, DESK_Y - 0.08, 0.05]} />
-      <Flat color="#C7A57C" />
-      <Ink />
+    <mesh position={[0, (DESK_Y - 0.08) / 2 - 1, DESK_FRONT_Z - 0.025]}>
+      <boxGeometry args={[40, DESK_Y - 0.08 + 2, 0.05]} />
+      <meshBasicMaterial color={DESK_FRONT} toneMapped={false} />
     </mesh>
-    {[-1.8, 1.8].map((x) => (
-      <mesh key={x} position={[x, (DESK_Y - 0.08) / 2, 0.4]}>
-        <boxGeometry args={[0.08, DESK_Y - 0.08, 0.7]} />
-        <Flat color="#B48F66" />
-        <Ink />
-      </mesh>
-    ))}
   </group>
 );
 
@@ -641,29 +657,30 @@ const WallClock = () => {
 };
 
 // Kamera mengikuti kursor atau jari, dan mundur di layar sempit agar meja tetap terlihat.
+// Tingginya dihitung supaya tepi bawah kanvas selalu jatuh di muka meja (VIEW_BOTTOM).
+const VIEW_BOTTOM = 0.42;
 const CameraRig = () => {
   const { camera, size } = useThree();
-  const look = useMemo(() => new THREE.Vector3(), []);
+  const ready = useRef(false);
   useFrame(({ pointer }, delta) => {
     const aspect = size.width / size.height;
-    const halfWidth = aspect < 1 ? 1.5 : 2.1;
-    const fov = THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov);
-    const distance = Math.max(5.2, halfWidth / (Math.tan(fov / 2) * aspect));
-    const lookY = aspect < 1 ? 1.2 : 1.3;
-    const ease = 1 - Math.exp(-delta * 3);
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.9, ease);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.3 + pointer.y * 0.18, ease);
+    const half = Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov) / 2);
+    const distance = Math.max(4.6, 1.5 / (half * aspect));
+    const y = VIEW_BOTTOM + half * (distance - DESK_FRONT_Z);
+    const ease = ready.current ? 1 - Math.exp(-delta * 3) : 1;
+    ready.current = true;
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.7, ease);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, y + pointer.y * 0.05, ease);
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, distance, ease);
-    look.set(camera.position.x * 0.15, lookY, 0);
-    camera.lookAt(look);
+    camera.lookAt(camera.position.x * 0.15, camera.position.y, 0);
   });
   return null;
 };
 
 // Di layar sempit properti dirapatkan ke tengah supaya semuanya tetap terlihat.
 const Props = ({ onPick, latar }: { onPick: PickHandler; latar: LatarId | null }) => {
-  const narrow = useThree((state) => state.size.width < state.size.height);
-  const f = narrow ? 0.72 : 1;
+  const narrow = useThree((state) => state.size.width < state.size.height * 1.4);
+  const f = narrow ? 0.66 : 1;
   return (
     <>
       {!(latar && LATAR[latar].outdoor) && (
@@ -701,12 +718,22 @@ export default function Scene({
 }) {
   const [look] = useState(() => SUASANA[currentSuasana()]);
   const latar = POSE_LATAR[pose];
+  // Berhenti menggambar saat scene sudah tergulir keluar layar, supaya hemat baterai.
+  const box = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    if (box.current) observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
   return (
+    <div ref={box} className="canvas">
     <Canvas
       flat
+      frameloop={visible ? "always" : "never"}
       dpr={[1, 2]}
       camera={{ fov: 35, position: [0, 1.3, 6], near: 0.1, far: 60 }}
-      style={{ touchAction: "none" }}
+      style={{ touchAction: "pan-y" }}
     >
       <color attach="background" args={[look.clear]} />
       <ambientLight intensity={look.ambient} />
@@ -722,5 +749,6 @@ export default function Scene({
       <Desk />
       <Props onPick={onPick} latar={latar} />
     </Canvas>
+    </div>
   );
 }

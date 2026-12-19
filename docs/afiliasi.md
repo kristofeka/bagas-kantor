@@ -7,9 +7,11 @@ Produk afiliasi di website diatur dari satu Google Sheet. Mengisi link atau meny
 
 ## Yang tampil di website
 
-- **Kartu di balon.** Setelah pengunjung mengklik barang di meja dan Bagas selesai bicara, kartu produk untuk barang itu muncul di bawah balon. Yang tampil adalah baris aktif paling atas untuk barang itu. Kalau barang itu punya lebih dari satu produk aktif, di bawah kartu muncul link "Lihat N pilihan lainnya".
+- **Kartu di balon.** Setelah pengunjung mengklik barang di meja dan Bagas selesai bicara, kartu produk untuk barang itu muncul di bawah tombol, di muka meja. Yang tampil adalah baris aktif paling atas untuk barang itu. Kalau barang itu punya lebih dari satu produk aktif, di bawah kartu muncul link "Lihat N pilihan lainnya".
 - **Halaman barang** di `/barang/<barang>`, mis. `/barang/mug`. Isinya semua produk aktif untuk barang itu, dengan tab untuk pindah ke barang lain. Produk paling atas diberi badge "Pilihan Bagas". Link halaman ini bisa dipasang langsung di caption atau link bio.
-- **Tombol "Barang Bagas"** di samping tombol kalimat sakti. Isinya satu baris per barang yang punya produk aktif, mengarah ke halaman barangnya. Tombol ini hanya muncul kalau ada minimal satu produk aktif.
+- **Bagian "Barang Bagas"** di beranda (`/#barang`), berupa rak. Satu petak per barang yang punya produk aktif, mengarah ke halaman barangnya. Fotonya diambil dari baris aktif paling atas. Bagian ini hanya muncul kalau ada minimal satu produk aktif.
+
+Template spreadsheet buatan sendiri diatur terpisah, di tab `template-lynk`. Lihat [template.md](template.md).
 
 ## Setup pertama (sekali saja)
 
@@ -47,7 +49,7 @@ Link dari tombol Share membaca **tab pertama** di sheet. Kalau produk ada di tab
 | `nama` | Ya | Nama produk, mis. "Mug enamel kantor". |
 | `catatan` | Tidak | Komentar Bagas yang tampil di daftar. |
 | `harga` | Tidak | Angka saja, mis. `33250`, `33.250`, atau `Rp 33250`, otomatis tampil "Rp33.250". Teks bebas seperti "mulai Rp30rb" ditampilkan apa adanya. Kosongkan kalau tidak mau menampilkan harga. |
-| `toko` | Tidak | Nama toko di tombol, mis. "Shopee". Muncul sebagai "Lihat di Shopee". |
+| `toko` | Tidak | Nama toko untuk catatan sendiri, mis. "Shopee" atau "Tokopedia". Tidak ditampilkan di website; semua tombol bertuliskan "Lihat barang". |
 | `link` | Ya | Link afiliasi lengkap, diawali `https://`. |
 | `gambar` | Tidak | Link foto produk (`https://…`). Kalau kosong, tampil kotak warna. |
 
@@ -77,7 +79,7 @@ Klik link afiliasi otomatis tercatat di GA4 sebagai `ui_click` dengan `click_nam
 ## Untuk developer
 
 - `lib/affiliate-sheet.ts`: membaca sheet sebagai CSV di server (`loadProducts`) dan memvalidasi tiap baris. `SHEET_REFRESH_SECONDS` mengatur jeda baca ulang.
-- `app/page.tsx`: memanggil `loadProducts()` dengan `revalidate = 300`, lalu mengirim produk ke `<Experience products={…} />`.
+- `app/page.tsx`: memanggil `loadProducts()` dengan `revalidate = 300`, lalu mengirim produk ke `<Experience>` (balon) dan `<ShopSection>` (rak).
 - `app/barang/[slug]/page.tsx`: halaman per barang, juga `revalidate = 300`. Nama dan sapaan tiap barang ada di `PROP_PAGES` (`lib/shop.ts`).
 - Untuk mencoba di lokal tanpa sheet, isi `AFFILIATE_SHEET_URL` di `.env.local` dengan URL `data:text/csv,...` berisi CSV contoh. File ini tidak ikut di-commit.
 - `lib/shop.ts`: tipe `Product`, daftar barang yang sah, dan warna cadangan.
