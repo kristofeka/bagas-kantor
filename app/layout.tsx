@@ -9,11 +9,11 @@ const body = Nunito({ subsets: ["latin"], weight: ["500", "700", "800"], variabl
 export const metadata: Metadata = {
   title: "Budak Kantor AI — Meja Bagas",
   description:
-    "Mampir ke meja Bagas, karyawan AI yang juga capek. Klik barang di mejanya dan ambil kalimat sakti untuk menolak kerjaan dengan sopan.",
+    "Mampir ke meja Bagas, karyawan AI yang juga capek. Ambil kalimat sakti buat nolak kerjaan, template spreadsheet, dan barang buat meja kerja lo.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F1DDBA",
+  themeColor: "#2E1B11",
   width: "device-width",
   initialScale: 1,
 };

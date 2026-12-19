@@ -67,9 +67,9 @@ export const formatPrice = (raw: string) => {
   return "Rp" + Number(digits).toLocaleString("id-ID", { maximumFractionDigits: 0 });
 };
 
-const YES = new Set(["true", "ya", "yes", "1", "aktif", "on", "✓", "v"]);
+export const YES = new Set(["true", "ya", "yes", "1", "aktif", "on", "✓", "v"]);
 
-const isLink = (value: string) => {
+export const isLink = (value: string) => {
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:";

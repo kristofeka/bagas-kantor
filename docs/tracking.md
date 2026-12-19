@@ -158,15 +158,20 @@ Nama `data-track` yang sudah dipakai:
 | `sosmed_tiktok` | Link TikTok | – |
 | `sosmed_instagram` | Link Instagram | – |
 | `kalimat_sakti` | Tombol "Minta kalimat sakti" | – |
-| `mood` | Chip mood di bawah | id pose, mis. `lelah` |
-| `buka_barang_bagas` | Tombol "Barang Bagas" | – |
-| `tutup_barang_bagas` | Tombol tutup daftar Barang Bagas | – |
+| `mood` | Tombol "Ganti mood" | id pose yang akan tampil, mis. `lelah` |
+| `buka_template_bagas` | Kotak hijau "Template Bagas" di bawah meja | – |
+| `buka_barang_bagas` | Kotak merah "Barang Bagas" di bawah meja | – |
+| `lynk_beranda` | Tombol atau baris template di beranda, menuju Lynk | id template, mis. `wedding-planner-template` |
+| `lynk_halaman` | Tombol "Beli di Lynk" di `/template` | id template |
+| `lihat_semua_template` | Tombol "Lihat semua template" di beranda | – |
+| `kategori_template` | Tab kategori di `/template` | nama kategori |
+| `banner_template` | Kotak hijau di halaman barang, menuju `/template` | id barang |
 | `afiliasi_balon` | Kartu produk di balon | id barang, mis. `mug` |
 | `lihat_barang_lain` | Link "Lihat N pilihan lainnya" di bawah kartu balon | id barang |
-| `buka_halaman_barang` | Baris barang di daftar Barang Bagas | id barang |
-| `afiliasi_halaman` | Tombol toko di halaman `/barang/<barang>` | id barang dan urutan, mis. `mug:3` |
+| `buka_halaman_barang` | Petak barang di rak Barang Bagas | id barang |
+| `afiliasi_halaman` | Tombol "Lihat barang" di halaman `/barang/<barang>` | id barang dan urutan, mis. `mug:3` |
 | `tab_barang` | Tab barang di halaman barang | id barang |
-| `balik_ke_meja` | Tombol "← Meja Bagas" di halaman barang | – |
+| `balik_ke_meja` | Tombol "← Meja Bagas" di halaman barang dan `/template` | – |
 
 Nilai `item` pada `prop_click`: `bagas`, `laptop`, `mug`, `hp`, `jam`, `kalender`, `tanaman`.
 
